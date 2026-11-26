@@ -1451,4 +1451,109 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 });
 
+
+/* =============================================
+   POPUP DETALLE DE SERVICIO
+   ============================================= */
+(function() {
+  var dataEl = document.getElementById('tema-viera-servicios-data');
+  var overlay = document.getElementById('modal-servicio-overlay');
+  if ( !dataEl || !overlay ) { return; }
+
+  var servicios = [];
+  try {
+    servicios = JSON.parse( dataEl.textContent );
+  } catch ( e ) {
+    servicios = [];
+  }
+
+  var dialog        = overlay.querySelector('.modal-servicio');
+  var btnCerrar     = document.getElementById('modal-servicio-cerrar');
+  var tituloEl      = document.getElementById('modal-servicio-titulo');
+  var descripcionEl = document.getElementById('modal-servicio-descripcion');
+  var listaEl       = document.getElementById('modal-servicio-lista');
+  var agendaBtn     = document.getElementById('modal-servicio-agenda');
+  var lastFocus     = null;
+
+  function findServicio( titulo ) {
+    for ( var i = 0; i < servicios.length; i++ ) {
+      if ( servicios[i].titulo === titulo ) { return servicios[i]; }
+    }
+    return null;
+  }
+
+  function openModal( servicio ) {
+    if ( !servicio ) { return; }
+    lastFocus = document.activeElement;
+
+    tituloEl.textContent      = servicio.titulo || '';
+    descripcionEl.textContent = servicio.descripcion || '';
+
+    listaEl.innerHTML = '';
+    ( servicio.detalles || [] ).forEach(function( texto ) {
+      var li = document.createElement('li');
+      var span = document.createElement('span');
+      span.className = 'modal-servicio-item-texto';
+      span.textContent = texto;
+      li.appendChild(span);
+      listaEl.appendChild(li);
+    });
+
+    agendaBtn.setAttribute('data-service', servicio.titulo || '');
+
+    overlay.classList.add('is-open');
+    overlay.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('modal-servicio-abierto');
+    if ( btnCerrar ) { btnCerrar.focus(); }
+  }
+
+  function closeModal() {
+    overlay.classList.remove('is-open');
+    overlay.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('modal-servicio-abierto');
+    if ( lastFocus && typeof lastFocus.focus === 'function' ) { lastFocus.focus(); }
+  }
+
+  document.querySelectorAll('.btn-ver-servicios').forEach(function( btn ) {
+    btn.addEventListener('click', function() {
+      openModal( findServicio( btn.getAttribute('data-service') || '' ) );
+    });
+  });
+
+  if ( btnCerrar ) {
+    btnCerrar.addEventListener('click', closeModal);
+  }
+
+  overlay.addEventListener('click', function( e ) {
+    if ( dialog && !dialog.contains( e.target ) ) { closeModal(); }
+  });
+
+  document.addEventListener('keydown', function( e ) {
+    if ( ( e.key === 'Escape' || e.keyCode === 27 ) && overlay.classList.contains('is-open') ) { closeModal(); }
+  });
+
+  if ( agendaBtn ) {
+    agendaBtn.addEventListener('click', function( e ) {
+      e.preventDefault();
+      var servicio = agendaBtn.getAttribute('data-service') || '';
+      closeModal();
+
+      var target = document.getElementById('agendar-cita');
+      if ( target ) { target.scrollIntoView({ behavior: 'smooth' }); }
+
+      if ( servicio ) {
+        var select = document.getElementById('booking-servicio');
+        if ( select ) {
+          var opciones = select.querySelectorAll('.booking-select-option');
+          for ( var i = 0; i < opciones.length; i++ ) {
+            if ( opciones[i].getAttribute('data-value') === servicio ) {
+              opciones[i].click();
+              break;
+            }
+          }
+        }
+      }
+    });
+  }
+})();
 })();

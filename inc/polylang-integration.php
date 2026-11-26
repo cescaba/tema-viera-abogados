@@ -696,6 +696,7 @@ function tema_viera_register_polylang_strings() {
 			$n = $i + 1;
 			tema_viera_pll_register_string( 'Servicio ' . $n . ' · Título', isset( $servicio['titulo'] ) ? $servicio['titulo'] : '', 'Landing' );
 			tema_viera_pll_register_string( 'Servicio ' . $n . ' · Descripción', isset( $servicio['descripcion'] ) ? $servicio['descripcion'] : '', 'Landing', true );
+			tema_viera_pll_register_string( 'Servicio ' . $n . ' · Detalle', isset( $servicio['detalle'] ) ? $servicio['detalle'] : '', 'Landing', true );
 		}
 	}
 
@@ -740,6 +741,11 @@ function tema_viera_register_polylang_strings() {
 		'RECONOCIMIENTOS',
 		'INTERNACIONALES',
 		'VER MÁS',
+		'VER SERVICIOS',
+		'NUESTROS SERVICIOS',
+		'LO QUE INCLUYE',
+		'AGENDA UNA CITA',
+		'¿Necesitas asesoría en este servicio?',
 		'OCULTAR',
 		'FUNDADOR',
 		'Servicio',

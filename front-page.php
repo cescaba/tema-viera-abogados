@@ -154,9 +154,21 @@ $texto_animado_2 = tema_viera_t( get_option( 'tema_viera_abogados_texto_animado_
       <?php endif; ?>
 
       <?php if ( ! empty( $servicios_items ) && is_array( $servicios_items ) ) : ?>
+        <?php
+          // El grid se adapta a la cantidad de servicios cargados en el admin:
+          // 4 -> 4 columnas | 3, 5 o 6 -> 3 columnas (3+3) | 1-2 -> 2 columnas
+          $serv_count = count( $servicios_items );
+          if ( 4 === $serv_count ) {
+            $serv_cols = 4;
+          } elseif ( in_array( $serv_count, array( 3, 5, 6 ), true ) ) {
+            $serv_cols = 3;
+          } else {
+            $serv_cols = 2;
+          }
+        ?>
         <div class="servicios-container reveal" id="servicios-container">
           
-          <div class="servicios-grid" id="servicios-grid">
+          <div class="servicios-grid servicios-cols-<?php echo esc_attr( $serv_cols ); ?>" id="servicios-grid">
             <?php foreach ( $servicios_items as $index => $servicio ) : 
               $serv_titulo = tema_viera_t( $servicio['titulo'] ?? '' );
               $serv_desc   = tema_viera_t( $servicio['descripcion'] ?? '' );
@@ -171,6 +183,13 @@ $texto_animado_2 = tema_viera_t( get_option( 'tema_viera_abogados_texto_animado_
                     <p class="service-description"><?php echo wp_kses_post( $serv_desc ); ?></p>
                   <?php endif; ?>
                 </div>
+
+                <?php if ( ! empty( $serv_titulo ) ) : ?>
+                  <button type="button" class="btn-ver-servicios" data-service="<?php echo esc_attr( $serv_titulo ); ?>">
+                    <span class="btn-ver-servicios-label"><?php echo esc_html( tema_viera_t( 'VER SERVICIOS' ) ); ?></span>
+                    <span class="btn-ver-servicios-icon" aria-hidden="true">&rarr;</span>
+                  </button>
+                <?php endif; ?>
               </div>
             <?php endforeach; ?>
           </div>
@@ -784,4 +803,27 @@ $bloques_noticias = array_chunk( $noticias_query->posts, 5 );
 
 
 <?php
+// Datos para el popup de detalle de servicio.
+$servicios_popup_data = array();
+if ( ! empty( $servicios_items ) && is_array( $servicios_items ) ) {
+	foreach ( $servicios_items as $servicio_popup ) {
+		$popup_detalles = array();
+		if ( ! empty( $servicio_popup['detalle'] ) ) {
+			$popup_lineas = preg_split( '/\r\n|\r|\n/', $servicio_popup['detalle'] );
+			foreach ( (array) $popup_lineas as $popup_linea ) {
+				$popup_linea = trim( $popup_linea );
+				if ( '' !== $popup_linea ) {
+					$popup_detalles[] = tema_viera_t( $popup_linea );
+				}
+			}
+		}
+		$servicios_popup_data[] = array(
+			'titulo'      => tema_viera_t( $servicio_popup['titulo'] ?? '' ),
+			'descripcion' => tema_viera_t( $servicio_popup['descripcion'] ?? '' ),
+			'detalles'    => $popup_detalles,
+		);
+	}
+}
+get_template_part( 'template-parts/modal', 'servicio', array( 'servicios' => $servicios_popup_data ) );
+
 get_footer();

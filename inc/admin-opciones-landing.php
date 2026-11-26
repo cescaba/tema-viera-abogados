@@ -1120,6 +1120,10 @@ function tema_viera_opciones_landing_page() {
 						<label>Descripcion</label>
 						<textarea name="servicios[${servicioIndex}][descripcion]" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; min-height: 80px;"></textarea>
 					</div>
+					<div style="margin-bottom: 10px;">
+						<label>Detalle del popup (una línea por ítem)</label>
+						<textarea name="servicios[${servicioIndex}][detalle]" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; min-height: 80px;"></textarea>
+					</div>
 				</div>
 			`;
 			container.insertAdjacentHTML('beforeend', html);
@@ -1522,6 +1526,7 @@ function tema_viera_opciones_landing_page() {
 function tema_viera_render_servicio_item( $index, $servicio ) {
 	$titulo      = isset( $servicio['titulo'] ) ? $servicio['titulo'] : '';
 	$descripcion = isset( $servicio['descripcion'] ) ? $servicio['descripcion'] : '';
+	$detalle     = isset( $servicio['detalle'] ) ? $servicio['detalle'] : '';
 	?>
 	<div class="mi-tema-servicio-item" data-index="<?php echo esc_attr( $index ); ?>">
 		<button type="button" class="btn-remove-servicio" onclick="removeServicio(<?php echo esc_attr( $index ); ?>)">
@@ -1534,6 +1539,10 @@ function tema_viera_render_servicio_item( $index, $servicio ) {
 		<div style="margin-bottom: 10px;">
 			<label><?php esc_html_e( 'Descripción', 'tema-viera-abogados' ); ?></label>
 			<textarea name="servicios[<?php echo esc_attr( $index ); ?>][descripcion]" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; min-height: 80px;"><?php echo esc_textarea( $descripcion ); ?></textarea>
+		</div>
+		<div>
+			<label><?php esc_html_e( 'Detalle del popup (una línea por ítem)', 'tema-viera-abogados' ); ?></label>
+			<textarea name="servicios[<?php echo esc_attr( $index ); ?>][detalle]" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; min-height: 80px;"><?php echo esc_textarea( $detalle ); ?></textarea>
 		</div>
 	</div>
 	<?php
@@ -1630,6 +1639,7 @@ function tema_viera_procesar_opciones_landing() {
 		$servicios_items[] = array(
 			'titulo'      => sanitize_text_field( $servicio['titulo'] ),
 			'descripcion' => wp_kses_post( $servicio['descripcion'] ),
+			'detalle'     => isset( $servicio['detalle'] ) ? sanitize_textarea_field( $servicio['detalle'] ) : '',
 		);
 		}
 		update_option( 'tema_viera_abogados_servicios_items', $servicios_items );
