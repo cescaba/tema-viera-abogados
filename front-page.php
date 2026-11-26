@@ -809,11 +809,14 @@ if ( ! empty( $servicios_items ) && is_array( $servicios_items ) ) {
 	foreach ( $servicios_items as $servicio_popup ) {
 		$popup_detalles = array();
 		if ( ! empty( $servicio_popup['detalle'] ) ) {
-			$popup_lineas = preg_split( '/\r\n|\r|\n/', $servicio_popup['detalle'] );
+			// El detalle se registra completo en Polylang (multilínea), por lo que
+			// se traduce el bloque entero antes de dividirlo en líneas.
+			$popup_detalle_trad = tema_viera_t( $servicio_popup['detalle'] );
+			$popup_lineas = preg_split( '/\r\n|\r|\n/', $popup_detalle_trad );
 			foreach ( (array) $popup_lineas as $popup_linea ) {
 				$popup_linea = trim( $popup_linea );
 				if ( '' !== $popup_linea ) {
-					$popup_detalles[] = tema_viera_t( $popup_linea );
+					$popup_detalles[] = $popup_linea;
 				}
 			}
 		}
