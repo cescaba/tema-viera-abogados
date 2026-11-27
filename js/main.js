@@ -266,6 +266,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 document.addEventListener('DOMContentLoaded', function() {
   var sectoresWrapper = document.querySelector('.sectores-wrapper');
+  var sectoresList = document.getElementById('sectores-list');
   var sectorHeaders = document.querySelectorAll('.sector-header');
   var mainImage = document.getElementById('experiencia-img-main');
 
@@ -274,10 +275,49 @@ document.addEventListener('DOMContentLoaded', function() {
   var currentOpen = document.querySelector('.sector-item.is-open');
   var isAnimating = false;
 
+  /* ==========================================
+     Indicadores de scroll (degradado + botones)
+     ========================================== */
+  function updateIndicators() {
+    if (!sectoresWrapper || !sectoresList) return;
+    var maxScroll = sectoresList.scrollHeight - sectoresList.clientHeight;
+    sectoresWrapper.classList.toggle('can-scroll-up', sectoresList.scrollTop > 2);
+    sectoresWrapper.classList.toggle('can-scroll-down', sectoresList.scrollTop < maxScroll - 2);
+  }
+
+  if (sectoresWrapper && sectoresList) {
+    // Al hacer clic en las flechas, scroll suave del acordeón
+    var btnUp = sectoresWrapper.querySelector('.sectores-scroll-btn.is-up');
+    var btnDown = sectoresWrapper.querySelector('.sectores-scroll-btn.is-down');
+    var scrollStep = 260;
+
+    if (btnDown) {
+      btnDown.addEventListener('click', function() {
+        sectoresList.scrollBy({ top: scrollStep, behavior: 'smooth' });
+      });
+    }
+    if (btnUp) {
+      btnUp.addEventListener('click', function() {
+        sectoresList.scrollBy({ top: -scrollStep, behavior: 'smooth' });
+      });
+    }
+
+    // Actualizar al scrollear, al redimensionar y al abrir/cerrar sectores
+    sectoresList.addEventListener('scroll', updateIndicators, { passive: true });
+    window.addEventListener('resize', updateIndicators);
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(updateIndicators);
+      ro.observe(sectoresList);
+      document.querySelectorAll('.sector-item').forEach(function(item) {
+        ro.observe(item);
+      });
+    }
+    updateIndicators();
+  }
+
   if (currentOpen) {
     var firstBody = currentOpen.querySelector('.sector-body');
     if (firstBody) firstBody.style.height = 'auto';
-    sectoresWrapper.classList.add('has-open');
   }
 
   function updateImage(newImageUrl) {
@@ -349,7 +389,6 @@ document.addEventListener('DOMContentLoaded', function() {
         isAnimating = true;
         li.classList.remove('is-open');
         currentOpen = null;
-        sectoresWrapper.classList.remove('has-open');
         animateBody(body, false, function() {
           isAnimating = false;
         });
@@ -364,7 +403,6 @@ document.addEventListener('DOMContentLoaded', function() {
         prevItem.classList.remove('is-open');
         li.classList.add('is-open');
         currentOpen = li;
-        sectoresWrapper.classList.add('has-open');
         updateImage(li.getAttribute('data-image'));
 
         var pending = 2;
@@ -378,7 +416,6 @@ document.addEventListener('DOMContentLoaded', function() {
         isAnimating = true;
         li.classList.add('is-open');
         currentOpen = li;
-        sectoresWrapper.classList.add('has-open');
         updateImage(li.getAttribute('data-image'));
         animateBody(body, true, function() {
           isAnimating = false;

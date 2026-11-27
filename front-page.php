@@ -272,10 +272,21 @@ $sectores = get_option( 'tema_viera_abogados_sectores_items', array() );
             <?php endif; ?>
           </ul>
 
-          <div class="sectores-fade-overlay">
-            <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30" fill="none">
-              <path d="M13.3133 29.4142C14.0944 30.1953 15.3607 30.1953 16.1418 29.4142L28.8697 16.6863C29.6507 15.9052 29.6507 14.6389 28.8697 13.8579C28.0886 13.0768 26.8223 13.0768 26.0412 13.8579L14.7275 25.1716L3.41383 13.8579C2.63278 13.0768 1.36645 13.0768 0.585403 13.8579C-0.195646 14.6389 -0.195646 15.9052 0.585403 16.6863L13.3133 29.4142ZM14.7275 0L12.7275 -8.74228e-08L12.7275 28L14.7275 28L16.7275 28L16.7275 8.74228e-08L14.7275 0Z" fill="#222F50"/>
-            </svg>
+          <div class="sectores-scroll-indicator is-top" aria-hidden="true">
+            <button type="button" class="sectores-scroll-btn is-up" aria-label="Ver sectores anteriores">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M9 17V3" stroke="currentColor" stroke-width="2"/>
+                <path d="M2.5 9.5L9 3L15.5 9.5" stroke="currentColor" stroke-width="2" fill="none"/>
+              </svg>
+            </button>
+          </div>
+          <div class="sectores-scroll-indicator is-bottom" aria-hidden="true">
+            <button type="button" class="sectores-scroll-btn is-down" aria-label="Ver más sectores">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M9 1V15" stroke="currentColor" stroke-width="2"/>
+                <path d="M2.5 8.5L9 15L15.5 8.5" stroke="currentColor" stroke-width="2" fill="none"/>
+              </svg>
+            </button>
           </div>
         </div>
 
