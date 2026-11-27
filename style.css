@@ -1614,8 +1614,13 @@ body.search-open .search-panel {
   position: relative;
   display: flex;
   flex-direction: column;
-  width: min(960px, 100%);
-  max-height: min(675px, calc(100vh - 48px));
+  /* El ancho se amolda al contenido: crece hasta 1200px si hace falta
+     (menos scroll vertical) y nunca baja de 640px para no verse roto. */
+  width: auto;
+  width: fit-content;
+  min-width: min(640px, 100%);
+  max-width: min(1200px, 100%);
+  max-height: min(720px, calc(100vh - 48px));
   background: #FFFFFF;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.25);
   transform: translateY(16px);
@@ -1699,6 +1704,8 @@ body.search-open .search-panel {
   color: var(--color-primary);
   margin: 0;
   align-self: stretch;
+  /* Evita que un título largo fuerce el popup a su ancho máximo. */
+  max-width: 720px;
 }
 
 .modal-servicio-descripcion {
@@ -1707,6 +1714,8 @@ body.search-open .search-panel {
   color: var(--color-primary);
   margin: 0;
   align-self: stretch;
+  /* Ancho cómodo de lectura; no define el ancho del popup. */
+  max-width: 640px;
 }
 
 .modal-servicio-divisor {
@@ -1847,6 +1856,7 @@ body.modal-servicio-abierto {
 
   .modal-servicio {
     width: 100%;
+    min-width: 0;
     max-height: 85vh;
     box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.2);
     transform: translateY(100%);
