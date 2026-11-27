@@ -286,19 +286,52 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   if (sectoresWrapper && sectoresList) {
-    // Al hacer clic en las flechas, scroll suave del acordeón
+    // Al hacer clic en las flechas, scroll suave del acordeón (~700ms, easeOutCubic)
+    var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var scrollRaf = null;
+
+    function smoothScrollBy(delta) {
+      if (prefersReducedMotion) {
+        sectoresList.scrollTop += delta;
+        return;
+      }
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
+
+      var start = sectoresList.scrollTop;
+      var change = delta;
+      var startTime = null;
+      var duration = 700;
+
+      function easeOutCubic(t) {
+        return 1 - Math.pow(1 - t, 3);
+      }
+
+      function step(ts) {
+        if (startTime === null) startTime = ts;
+        var progress = Math.min((ts - startTime) / duration, 1);
+        sectoresList.scrollTop = start + change * easeOutCubic(progress);
+        if (progress < 1) {
+          scrollRaf = requestAnimationFrame(step);
+        } else {
+          scrollRaf = null;
+        }
+      }
+
+      scrollRaf = requestAnimationFrame(step);
+    }
+
     var btnUp = sectoresWrapper.querySelector('.sectores-scroll-btn.is-up');
     var btnDown = sectoresWrapper.querySelector('.sectores-scroll-btn.is-down');
     var scrollStep = 260;
 
     if (btnDown) {
       btnDown.addEventListener('click', function() {
-        sectoresList.scrollBy({ top: scrollStep, behavior: 'smooth' });
+        smoothScrollBy(scrollStep);
       });
     }
     if (btnUp) {
       btnUp.addEventListener('click', function() {
-        sectoresList.scrollBy({ top: -scrollStep, behavior: 'smooth' });
+        smoothScrollBy(-scrollStep);
       });
     }
 
